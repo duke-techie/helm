@@ -1,0 +1,31 @@
+stages:
+    - build
+    - deploy
+mongo_helm_pkg:
+    stage: build
+    scripts:
+        - mkdir -p logs
+        - helm install mongodb oci://registry-1.docker.io/bitnamicharts/mongodb -n mongo --create-namespace
+        - kubectl get all -n mongo | tee logs/mongo-resources.log
+        - helm list -n mongo | tee logs/mongo-helm-list.log
+    artifacts:
+        paths:
+            - logs/
+        expire_in: never
+duke_helm_pkg:
+    stage: deploy
+    scripts:
+        - mkdir -p logs
+        - helm install my-duke ./duke -n duke --create-namespace
+        - helm list -n duke | tee logs/duke-helm-list.log
+        - kubectl get all -n duke | tee logs/duke-resources-before-upgrade.log
+        - sed -i 's/1.38.0/1.39.0/g' ./duke/Chart.yaml
+        - helm upgrade my-duke ./duke -n duke
+        - kubectl get all -n duke | tee logs/duke-resources-after-upgrade.log
+        - helm history my-duke -n duke | tee logs/duke-history.log
+        - helm rollback my-duke 1 -n duke
+        - kubectl get all -n duke | tee logs/duke-resources-after-rollback.log
+    artifacts:
+        paths:
+            - logs/
+        expire_in: never
