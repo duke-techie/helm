@@ -3,15 +3,21 @@ To install helm - refer install.sh
 ## Getting started
 In duke values.yaml exist using which package is created with name: "duke-0.1.0.tgz"
 
-## way to create git runner first
-./runner.sh
+##HELM BASIC CMDS###
+helm version (Check version)
+helm create <pkg_name>
+edit values.yaml
+edit svc.yml in templates
+helm add . (create package for current chart)
+come out of chart directory
+helm install <release-name> <package-name> -n duke --create-namespace 
+helm list -n duke
+helm upgrade <release-name> <package-name> -n duke -f values.yaml (if any chnages in values.yaml and want to apply it)
 
-## then register gitlab-runner manually from CI/CD runner section
-check cmd there as token keeps on new generating everytime
+##How to run this helm via script:
+./helm_custom_img.sh
+./helm_mongo.sh
 
-##How to run this helm via git:
-check runner STATUS
-then run .gitlab-ci.yml pipeline of this project
 
 #Post thi output will be like below:
 kubectl get all -A
